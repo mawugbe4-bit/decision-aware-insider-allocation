@@ -1,0 +1,116 @@
+# Every setting of the study lives in this one file. No script holds a setting of its own.
+# The file ships in DEMO mode: synthetic data, small sizes, fast runs.
+# Lines marked REAL STUDY are the ones you change before your first real run.
+
+project: decision-aware-insider-allocation
+mode: demo                      # REAL STUDY: change to "real". Demo mode stamps every table and figure.
+seeds: [0, 1, 2, 3, 4]          # five seeds, as the transfer baseline uses
+
+paths:
+  dev_user_days: 02_data/synthetic/demo_dev_user_days.csv          # REAL STUDY: your CERT r4.2 user-day file
+  heldout_user_days: 02_data/synthetic/demo_heldout_user_days.csv  # REAL STUDY: your CERT r5.2 user-day file
+  interim: 02_data/interim
+  processed: 02_data/processed
+  runs: 05_experiments
+  tables: 06_results/tables
+  figures: 06_results/figures
+
+columns:                        # REAL STUDY: map the column names of your files to these names
+  user: user
+  date: date
+  label: label                  # 1 when the user-day holds a malicious event, else 0
+  scenario: scenario            # threat scenario of a positive day (1, 2, 3 ...), 0 when none
+  features: [n_events, n_hosts, frac_offhours, n_removable, n_email_ext, n_web_upload]
+  mean_features: [frac_offhours]            # averaged over the week; all others are summed
+  risk_features: [n_removable, n_email_ext, n_web_upload]   # used by the simple risk-count score
+
+time:
+  period_days: 7                # one period is one week
+  horizon: 1                    # 1 = rank people for NEXT week from behaviour up to this week
+                                # 0 = rank people for THIS week from this week's behaviour (review only)
+  warmup_periods: 3             # first periods of each person are history only
+
+split:                          # fixed BEFORE any fitting
+  test_period_share: 0.30       # the last 30% of periods form the test window
+  valid_period_share: 0.20      # the last 20% of the earlier periods pick the model
+  test_person_share: 0.30       # 30% of persons are never used for fitting
+
+capacity:
+  K_share: 0.05                 # ASSUMPTION until the expert panel reports: 5% of persons per period
+  K_share_grid: [0.01, 0.02, 0.05, 0.10, 0.15]
+  tie_rule: person_order        # ties keep the person order. Second rule for the sensitivity check: random
+
+model:                          # the person-level count model (script 06)
+  epochs: 300
+  check_every: 10               # a checkpoint is scored on the validation periods every 10 epochs
+  learning_rate: 0.05
+  l2: 0.0001
+  perturb_samples: 50           # draws for the perturbed top-K step. REAL STUDY: 100, as the decision baseline
+  perturb_sigma: 0.5
+  reach_weight: 30.0
+  epsilons: [0.60, 0.80]        # reach targets for the constrained objective
+
+classical:
+  n_estimators: 300
+  min_samples_leaf: 5
+
+weights:                        # the weighted-sum utility arm
+  file: 07_docs/templates/weights_template.csv
+
+allocation:                     # script 07
+  catalogue: 02_data/synthetic/demo_catalogue.csv   # REAL STUDY: 02_data/expert/catalogue.csv from script 11
+  budget: 4000                  # REAL STUDY: the budget ceiling from the expert panel, in cedis
+  scenarios: [1, 2, 3]
+  scenario_features:            # starter assumption, to replace with a scenario count model (CHECK)
+    1: n_removable
+    2: n_web_upload
+    3: n_email_ext
+  heterogeneity_grid: [0.0, 0.25, 0.5, 0.75, 1.0]
+  train_epochs: 40
+  train_perturb_samples: 20
+
+baseline1:                      # the decision baseline, rebuilt by script 09
+  repo_url: https://github.com/tufts-ml/decision-aware-topk
+  commit: 91b7829
+  local_dir: 02_data/raw/decision-aware-topk
+  K: 100
+  reported:                     # values printed in the paper's Table C.2(b), Cook County
+    last_value: {reach: 0.76, mae: 1.07, rmse: 1.66}
+    five_year_average: {reach: 0.80, mae: 0.99, rmse: 1.58}
+    likelihood_only: {reach: 0.78, mae: 1.03, rmse: 1.58}
+    constrained: {reach: 0.80, mae: 1.12, rmse: 1.84}
+    reach_only: {reach: 0.82}
+    chance: {reach: 0.20}
+
+baseline2:                      # the transfer baseline, rebuilt by script 10
+  repo_url: https://github.com/alriyami7777-alt/crossdataset-insider-threat
+  commit: 30db829
+  n_estimators: 40              # REAL STUDY: 300, as the paper
+  seeds: [0, 1]                 # REAL STUDY: [0, 1, 2, 3, 4]
+  reported:                     # values printed in the paper's Tables IV and V (Random Forest, PR-AUC)
+    cert42_user_disjoint: 0.550
+    cert52_user_disjoint: 0.625
+    cert42_to_cert52: 0.250
+    cert52_to_cert42: 0.390
+
+downloads:
+  spedia_url: https://zenodo.org/records/15495572/files/logs_SPEDIA.csv?download=1
+  spedia_md5: a78dd427e8fc2dab15aefd54f27557e6
+  spedia_file: 02_data/raw/logs_SPEDIA.csv
+
+survey:                         # scripts 11 to 13
+  consent_columns: [consent1, consent2, consent3, consent4, consent5]
+  share_column: share6
+  cvi_file: 02_data/synthetic/demo_cvi_responses.csv        # REAL STUDY: 02_data/expert/cvi_responses.csv
+  panel_file: 02_data/synthetic/demo_panel_rounds.csv       # REAL STUDY: 02_data/expert/panel_rounds.csv
+  ratings_file: 02_data/synthetic/demo_ratings.csv          # REAL STUDY: 02_data/human/ratings.csv
+  cvi_relevant_from: 3          # ratings of 3 or 4 on the 1 to 4 scale count as relevant
+  consensus_relative_iqr: 0.5   # agreed when the middle half of answers spans at most half the median.
+                                # Fixed before round 1 (CHECK with your supervisor)
+  min_seconds: 120              # faster submissions are flagged, never deleted by hand
+  attention_item: attention1
+  attention_key: 2
+
+figure:
+  accent: "#556B2F"
+  dpi: 150

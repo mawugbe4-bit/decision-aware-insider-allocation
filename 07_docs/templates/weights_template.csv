@@ -1,0 +1,5 @@
+column,weight_equal,weight_practitioner
+x_risk_count,0.25,0.30
+dev_n_removable,0.25,0.25
+dev_n_web_upload,0.25,0.25
+dev_n_email_ext,0.25,0.20

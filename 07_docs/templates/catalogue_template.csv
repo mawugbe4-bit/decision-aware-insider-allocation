@@ -1,0 +1,2 @@
+control,cost,capacity,effect_s1,effect_s2,effect_s3
+EXAMPLE_control,40,30,0.2,0.1,0.3

@@ -1,0 +1,3 @@
+user,date,label,scenario,n_events,n_hosts,frac_offhours,n_removable,n_email_ext,n_web_upload
+EXAMPLE_U001,2010-01-04,0,0,212,3,0.04,0,2,0
+EXAMPLE_U001,2010-01-05,1,1,340,5,0.31,4,1,0

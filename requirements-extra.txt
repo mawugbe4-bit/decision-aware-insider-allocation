@@ -1,0 +1,5 @@
+# Optional packages. Install only when you reach the step that needs them.
+torch>=2.2        # script 09 --train and --score (the decision baseline's own code)
+pyarrow>=14.0     # reading Parquet user-day caches from the transfer baseline
+# PyEPO (two published decision-aware losses): see https://github.com/khalil-research/PyEPO
+# for the install command of the current release (CHECK the package name before you install).

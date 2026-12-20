@@ -1,0 +1,9 @@
+# Core packages. CPU only. Enough for the demo and for every numbered script except
+# the training part of script 09.
+numpy>=1.24
+pandas>=2.0
+scipy>=1.11
+scikit-learn>=1.3
+pyyaml>=6.0
+matplotlib>=3.7
+pytest>=7.4

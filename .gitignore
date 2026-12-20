@@ -1,0 +1,29 @@
+# Private: never pushed
+00_admin/*
+02_data/raw/*
+02_data/expert/*
+02_data/human/*
+02_data/interim/*
+02_data/processed/*
+02_data/synthetic/*
+05_experiments/*
+06_results/tables/*
+06_results/figures/*
+!**/.gitkeep
+# Keys and secrets
+.env
+*.key
+*secret*
+# Rater sheets and form exports, wherever they are saved
+*ratings_raw*
+*responses_raw*
+*consent*.pdf
+# Caches and clutter
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+venv/
+.DS_Store
+Thumbs.db
